@@ -66,6 +66,11 @@ jobs:
           ./install-groupdocs-mcp.ps1 -Channel nuget -Products metadata,conversion -Clients vscode-workspace -DryRun
           ./install-groupdocs-mcp.ps1 -EmitCompose -Clients @() -DryRun
           ./install-groupdocs-mcp.ps1 -Products search -Clients vscode-workspace -DryRun
+          # products outside Total; they must resolve in the MCP Registry, not be skipped as unreleased
+          ./install-groupdocs-mcp.ps1 -Products search,editor,assembly -Clients vscode-workspace -DryRun *>&1 | Tee-Object -Variable out
+          $skipped = @($out | Select-String -Pattern "'(search|editor|assembly)' .*skip")
+          if ($skipped.Count) { $skipped | ForEach-Object { Write-Host "::error::$($_.Line)" }; exit 1 }
+          ./install-groupdocs-mcp.ps1 -Channel nuget -Products editor,assembly -Clients vscode-workspace -DryRun
 
       - name: Uninstaller dry-run (full sweep)
         shell: pwsh

@@ -110,8 +110,8 @@ and never contain a value. The installer reports whether each key is `set (N cha
   GroupDocs.Search, GroupDocs.Editor or GroupDocs.Assembly; `"total"` + any of them is a valid
   pair, not a duplicate.
 - A product with **no MCP Registry entry yet** (listed in the manifest ahead of its first
-  release - Assembly today) is skipped with the reason, so `"all"` never writes an entry that
-  fails at first launch. `-SkipRegistryCheck` writes it anyway.
+  release) is skipped with the reason, so `"all"` never writes an entry that fails at first
+  launch. `-SkipRegistryCheck` writes it anyway.
 - Any CLI switch overrides the config file:
   `-Platform`, `-Channel`, `-Registry`, `-Products`, `-Clients`, `-Version`, `-Metered`.
 

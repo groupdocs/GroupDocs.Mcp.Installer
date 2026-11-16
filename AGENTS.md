@@ -104,8 +104,8 @@ mkdir /tmp/sand; cd /tmp/sand
   lists 26.11.0 or later - so it unblocks without an installer release.
 - Parser and Total have `dockerHub: false` (GHCR only); `Get-ImageRef` falls back to GHCR.
 - Search, Editor and Assembly have `inTotal: false` - Total does not bundle them.
-- A product missing from a reachable MCP Registry (Assembly until its first release) is
-  skipped on install; `-SkipRegistryCheck` overrides.
+- A product missing from a reachable MCP Registry (a manifest entry ahead of its first
+  release) is skipped on install; `-SkipRegistryCheck` overrides.
 - `get_document_info` exists on most products; Viewer exposes `get_view_info` instead;
   Search exposes neither and `auto` calls its `get_index_info` (no sample, read-only).
   Products with none of the three degrade to handshake-only.
