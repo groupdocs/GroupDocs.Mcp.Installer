@@ -10,33 +10,11 @@ on:
     # nuget.org, dnx, or runtime changes (the scripts run against LIVE artifacts).
     - cron: "30 5 * * *"
   workflow_dispatch:
-    inputs:
-      runner:
-        description: "hosted: GitHub runners (ubuntu/windows/macos). self-hosted: the org runner labelled dev-gpu (Linux only)"
-        type: choice
-        options: [hosted, self-hosted]
-        default: hosted
-
-# push, pull_request and schedule always run on GitHub-hosted runners: a pull request from a fork
-# must never reach the self-hosted machine. Only a manual run can pick it.
 
 jobs:
-  runner-info:
-    name: Runner toolchain
-    if: inputs.runner == 'self-hosted'
-    runs-on: [self-hosted, Linux, dev-gpu]
-    steps:
-      - name: Tools
-        shell: bash
-        run: |
-          for t in git pwsh dotnet docker node; do
-            if command -v "$t" >/dev/null; then echo "$t: $("$t" --version 2>&1 | head -1)"; else echo "::warning::$t is not installed"; fi
-          done
-          docker info --format 'docker server {{.ServerVersion}}' 2>&1 | head -1 || true
-
   lint:
     name: PSScriptAnalyzer
-    runs-on: ${{ inputs.runner == 'self-hosted' && fromJSON('["self-hosted","Linux","dev-gpu"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Analyze scripts
@@ -50,11 +28,11 @@ jobs:
 
   dry-run:
     name: Dry-run · ${{ matrix.os }}
-    runs-on: ${{ matrix.os == 'self-hosted' && fromJSON('["self-hosted","Linux","dev-gpu"]') || matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ inputs.runner == 'self-hosted' && fromJSON('["self-hosted"]') || fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') }}
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -176,7 +154,7 @@ jobs:
 
   e2e:
     name: E2E verify · published artifacts (nuget + docker)
-    runs-on: ${{ inputs.runner == 'self-hosted' && fromJSON('["self-hosted","Linux","dev-gpu"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     # Real proof against the live artifact: dnx-launch a published server and
     # complete the MCP handshake, the license check, and a document toolcall via
     # the auto level.
@@ -188,9 +166,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
-        env:
-          # the default /usr/share/dotnet is not writable for the runner user on a self-hosted machine
-          DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}/dotnet
         with:
           dotnet-version: "10.0.x"
       - name: Prepare sample storage (generated PDF)
