@@ -71,6 +71,8 @@ jobs:
           $skipped = @($out | Select-String -Pattern "'(search|editor|assembly)' .*skip")
           if ($skipped.Count) { $skipped | ForEach-Object { Write-Host "::error::$($_.Line)" }; exit 1 }
           ./install-groupdocs-mcp.ps1 -Channel nuget -Products editor,assembly -Clients vscode-workspace -DryRun
+          # a refusal throws; the step must not inherit $LASTEXITCODE of a probe inside the last dry run
+          exit 0
 
       - name: Uninstaller dry-run (full sweep)
         shell: pwsh
