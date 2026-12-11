@@ -3,6 +3,7 @@
 Set up any subset of the GroupDocs MCP servers on a developer machine from a
 single config file — or a guided wizard. Registers them into your AI client(s)
 and/or emits a `docker-compose.yml`. Cross-platform (PowerShell 5.1 and 7+).
+The servers it installs, with versions and links: [GroupDocs MCP servers](https://docs.groupdocs.com/total/mcp/servers/).
 
 ```powershell
 ./install-groupdocs-mcp.ps1 -Interactive     # first run: wizard asks everything (incl. post-install verification), saves the config
